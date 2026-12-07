@@ -20,7 +20,8 @@ công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
 ## 📅 Tiến độ
 | Tuần | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Khởi tạo dự án, thiết kế, giao diện tĩnh | 🔄 Đang làm (server + client đã chạy)|
+| 1 | Khởi tạo dự án, thiết kế, giao diện tĩnh | ✅ Hoàn thành |
+| 2 | Xác thực, phân quyền, deploy | ⏳ Sắp tới |
 
 ## 👤 Tác giả
 - Sinh viên: (Nguyễn Quang Minh) – (MSSV: GCH221127)
@@ -41,3 +42,7 @@ cd client
 npm install
 npm run dev
 Mở http://localhost:5173
+
+## 📚 Tài liệu
+- [Thiết kế cơ sở dữ liệu](docs/database-design.md)
+- [Báo cáo tiến độ hàng tuần](docs/weekly-reports/)
