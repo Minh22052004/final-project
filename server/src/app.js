@@ -4,6 +4,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import mongoose from 'mongoose';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
 
 // Tạo ứng dụng Express (giống như dựng lên một nhà bếp)
 const app = express();
@@ -29,6 +30,9 @@ app.get('/api/health', (req, res) => {
     },
   });
 });
+
+// ===== API ROUTES =====
+app.use('/api/auth', authRoutes); // Mọi đường dẫn trong authRoutes được nối thêm /api/auth phía trước
 
 // ===== XỬ LÝ LỖI: luôn đặt ở CUỐI CÙNG =====
 app.use(notFound);     // Không tìm thấy đường dẫn -> lỗi 404
