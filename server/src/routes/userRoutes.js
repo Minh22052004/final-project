@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { getUsers } from '../controllers/userController.js';
-import { protect, authorize } from '../middlewares/authMiddleware.js';
+import { protect, checkPermission } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
-// Áp dụng cho MỌI route bên dưới: phải đăng nhập VÀ phải là admin
-router.use(protect, authorize('admin'));
+// Áp dụng cho MỌI route bên dưới: phải đăng nhập VÀ có quyền 'user:manage' theo Permission Matrix
+router.use(protect, checkPermission('user:manage'));
 
 router.get('/', getUsers);
 

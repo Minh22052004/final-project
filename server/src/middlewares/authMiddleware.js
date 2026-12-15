@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
+import { PERMISSIONS } from '../config/permissions.js';
 
 // ===== PROTECT: kiểm tra "vòng đeo tay" (đã đăng nhập chưa?) =====
 export const protect = async (req, res, next) => {
@@ -34,5 +35,23 @@ export const authorize = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {
     throw new AppError('Bạn không có quyền thực hiện thao tác này', 403);
   }
+  next();
+};
+
+// ===== CHECK PERMISSION: kiểm tra quyền dựa trên Permission Matrix =====
+// Dùng: checkPermission('user:manage') -> tự tra danh sách vai trò trong config/permissions.js
+export const checkPermission = (permission) => (req, res, next) => {
+  const allowedRoles = PERMISSIONS[permission];
+
+  // Nếu lập trình viên gõ sai tên quyền -> báo lỗi 500 ngay để dễ phát hiện lúc code
+  if (!allowedRoles) {
+    throw new AppError(`Quyền chưa được định nghĩa: ${permission}`, 500);
+  }
+
+  // Nếu vai trò của user hiện tại không nằm trong danh sách cho phép -> chặn 403
+  if (!allowedRoles.includes(req.user.role)) {
+    throw new AppError('Bạn không có quyền thực hiện thao tác này', 403);
+  }
+
   next();
 };
