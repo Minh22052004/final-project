@@ -1,12 +1,15 @@
 import { Router } from 'express';
-import { register, login } from '../controllers/authController.js';
+import { register, login, refresh, logout, getMe } from '../controllers/authController.js';
 import validate from '../middlewares/validate.js';
+import { protect } from '../middlewares/authMiddleware.js';
 import { registerSchema, loginSchema } from '../validators/authValidator.js';
 
-const router = Router(); // Tạo một "nhóm đường dẫn" riêng cho xác thực
+const router = Router();
 
-// Yêu cầu đi qua theo thứ tự: validate (kiểm tra) -> controller (xử lý)
 router.post('/register', validate(registerSchema), register);
 router.post('/login', validate(loginSchema), login);
+router.post('/refresh', refresh);
+router.post('/logout', logout);
+router.get('/me', protect, getMe); // Phải qua "bảo vệ" protect mới tới được getMe
 
 export default router;
