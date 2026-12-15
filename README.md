@@ -27,22 +27,29 @@ công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
 - Sinh viên: (Nguyễn Quang Minh) – (MSSV: GCH221127)
 - Giảng viên hướng dẫn: (Tên thầy/cô)
 
-🚀 Hướng dẫn chạy dự án
+## 🔄 Phương pháp phát triển
+Dự án áp dụng mô hình **Agile/Scrum** có điều chỉnh cho dự án cá nhân (Sprint 1 tuần, quản lý Product Backlog bằng GitHub Issues và bảng Kanban trên GitHub Projects).
 
-Server
+## 🚀 Hướng dẫn chạy dự án
 
+### Server
+```bash
 cd server
 npm install
 # Tạo file .env theo mẫu .env.example
 npm run dev
+```
 
-Client
-
+### Client
+```bash
 cd client
 npm install
 npm run dev
-Mở http://localhost:5173
+```
+Mở trình duyệt tại `http://localhost:5173`.
 
 ## 📚 Tài liệu
 - [Thiết kế cơ sở dữ liệu](docs/database-design.md)
+- [Ma trận phân quyền hệ thống (Permission Matrix)](docs/permission-matrix.md)
+- [Ma trận trách nhiệm dự án (RACI Matrix)](docs/raci-matrix.md)
 - [Báo cáo tiến độ hàng tuần](docs/weekly-reports/)
