@@ -5,6 +5,8 @@ import morgan from 'morgan';
 import mongoose from 'mongoose';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
+import cookieParser from 'cookie-parser';
+import userRoutes from './routes/userRoutes.js';
 
 // Tạo ứng dụng Express (giống như dựng lên một nhà bếp)
 const app = express();
@@ -14,7 +16,9 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 // 2. Đọc dữ liệu JSON mà client gửi lên (ví dụ form đăng ký)
 app.use(express.json());
-// 3. In ra Terminal mỗi yêu cầu gửi tới, để dễ theo dõi và gỡ lỗi
+// 3. Đọc cookie trình duyệt gửi lên -> req.cookies
+app.use(cookieParser());
+// 4. In ra Terminal mỗi yêu cầu gửi tới, để dễ theo dõi và gỡ lỗi
 app.use(morgan('dev'));
 
 // ===== ROUTE: "món ăn" đầu tiên trong thực đơn =====
@@ -33,7 +37,7 @@ app.get('/api/health', (req, res) => {
 
 // ===== API ROUTES =====
 app.use('/api/auth', authRoutes); // Mọi đường dẫn trong authRoutes được nối thêm /api/auth phía trước
-
+app.use('/api/users', userRoutes); // Mọi đường dẫn trong userRoutes được nối thêm /api/users phía trước
 // ===== XỬ LÝ LỖI: luôn đặt ở CUỐI CÙNG =====
 app.use(notFound);     // Không tìm thấy đường dẫn -> lỗi 404
 app.use(errorHandler); // Bắt mọi lỗi và trả về JSON thống nhất

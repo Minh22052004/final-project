@@ -32,6 +32,18 @@ export const errorHandler = (err, req, res, next) => {
     message = 'ID không hợp lệ';
   }
 
+    // 4. Token hết hạn
+  if (err.name === 'TokenExpiredError') {
+    statusCode = 401;
+    message = 'Phiên đăng nhập đã hết hạn';
+  }
+
+  // 5. Token sai chữ ký / bị sửa đổi / sai định dạng
+  if (err.name === 'JsonWebTokenError') {
+    statusCode = 401;
+    message = 'Token không hợp lệ';
+  }
+
   res.status(statusCode).json({
     success: false,
     message,

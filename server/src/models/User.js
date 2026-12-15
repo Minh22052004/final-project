@@ -36,6 +36,10 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true, // Admin có thể khóa tài khoản bằng cách đổi thành false
     },
+    tokenVersion: {
+      type: Number,
+      default: 0, // Tăng lên mỗi khi đăng xuất -> vô hiệu hóa mọi refresh token cũ
+    },
   },
   {
     timestamps: true, // Tự thêm createdAt (ngày tạo) và updatedAt (ngày sửa)
@@ -43,6 +47,7 @@ const userSchema = new mongoose.Schema(
       // Mỗi khi chuyển user thành JSON để trả về client: xóa các trường nhạy cảm
       transform: (doc, ret) => {
         delete ret.password;
+        delete ret.tokenVersion;
         delete ret.__v;
         return ret;
       },
