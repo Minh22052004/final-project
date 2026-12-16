@@ -6,6 +6,12 @@ công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
 > Mô hình O2O (Online-to-Offline): khách tìm hiểu và được tư vấn trên website,
 > sau đó đặt lịch đến showroom để lái thử và mua xe trực tiếp.
 
+## 🌐 Demo trực tuyến
+- **Website (Client – Vercel):** https://car-showroom-virid.vercel.app/
+- **API Health Check (Server – Render):** https://car-showroom-api-bssv.onrender.com/api/health
+- **Agile Board (GitHub Projects):** https://github.com/users/Minh22052004/projects/1/views/2
+
+
 ## 🛠️ Công nghệ
 - **Frontend:** React (Vite), Tailwind CSS, React Router
 - **Backend:** Node.js, Express.js, MongoDB (Mongoose)
@@ -18,14 +24,15 @@ công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
 - `docs/` – Tài liệu, sơ đồ, báo cáo tiến độ hàng tuần
 
 ## 📅 Tiến độ
-| Tuần | Nội dung | Trạng thái |
+| Tuần / Sprint | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Khởi tạo dự án, thiết kế, giao diện tĩnh | ✅ Hoàn thành |
-| 2 | Xác thực, phân quyền, deploy | ⏳ Sắp tới |
+| Tuần 1 (Sprint 0) | Khởi tạo dự án, thiết kế, giao diện tĩnh | ✅ Hoàn thành (`v0.1.0`) |
+| Tuần 2 (Sprint 02) | Xác thực JWT, phân quyền RBAC, Agile Board, Deploy | ✅ Hoàn thành (`v0.2.0`) |
+| Tuần 3 (Sprint 03) | Admin CRUD hãng xe, mẫu xe, upload ảnh Cloudinary | ⏳ Sắp tới |
 
 ## 👤 Tác giả
 - Sinh viên: (Nguyễn Quang Minh) – (MSSV: GCH221127)
-- Giảng viên hướng dẫn: (Tên thầy/cô)
+- Giảng viên hướng dẫn: (Thầy Nguyen Dinh Tran Long)
 
 ## 🔄 Phương pháp phát triển
 Dự án áp dụng mô hình **Agile/Scrum** có điều chỉnh cho dự án cá nhân (Sprint 1 tuần, quản lý Product Backlog bằng GitHub Issues và bảng Kanban trên GitHub Projects).
