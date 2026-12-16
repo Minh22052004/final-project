@@ -5,11 +5,13 @@ import { generateAccessToken, generateRefreshToken } from '../utils/generateToke
 
 const REFRESH_COOKIE_NAME = 'refreshToken';
 
+const isProd = process.env.NODE_ENV === 'production';
+
 // Cấu hình cookie chứa refresh token
 const cookieBaseOptions = {
   httpOnly: true, // JavaScript phía trình duyệt KHÔNG đọc được -> chống XSS
-  secure: process.env.NODE_ENV === 'production', // Khi deploy: chỉ gửi qua HTTPS
-  sameSite: 'lax', // Hạn chế trang web lạ lợi dụng cookie (chống CSRF)
+  secure: isProd, // Khi deploy: chỉ gửi qua HTTPS
+  sameSite: isProd ? 'none' : 'lax', // Hạn chế trang web lạ lợi dụng cookie (chống CSRF)
   path: '/api/auth', // Cookie CHỈ được gửi kèm các yêu cầu tới /api/auth/...
 };
 
