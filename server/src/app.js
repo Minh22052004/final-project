@@ -11,9 +11,27 @@ import userRoutes from './routes/userRoutes.js';
 // Tạo ứng dụng Express (giống như dựng lên một nhà bếp)
 const app = express();
 
-// ===== MIDDLEWARE: các "trạm kiểm tra" mọi yêu cầu đều đi qua theo thứ tự =====
-// 1. Cho phép client (React) ở địa chỉ CLIENT_URL được gọi vào server
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+// Tin tưởng reverse proxy của Render (cần để nhận biết HTTPS và dùng cho rate-limit sau này)
+app.set('trust proxy', 1);
+
+// ===== MIDDLEWARE =====
+// 1. Cấu hình CORS: cho phép nhiều domain (cách nhau bởi dấu phẩy) và tự bỏ dấu "/" thừa ở cuối
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((url) => url.trim().replace(/\/$/, ''));
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Cho phép yêu cầu không có Origin (Thunder Client, Postman, health check của Render)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS không cho phép nguồn: ${origin}`));
+    },
+    credentials: true,
+  }),
+);
 // 2. Đọc dữ liệu JSON mà client gửi lên (ví dụ form đăng ký)
 app.use(express.json());
 // 3. Đọc cookie trình duyệt gửi lên -> req.cookies
