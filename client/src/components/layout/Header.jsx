@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router';
-import { CarFront, Menu, X } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { CarFront, Menu, X, User, LogOut, ShieldCheck, Briefcase } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-// Danh sách menu: muốn thêm mục mới chỉ cần thêm 1 dòng ở đây
 const navItems = [
   { label: 'Trang chủ', to: '/' },
   { label: 'Danh sách xe', to: '/vehicles' },
@@ -11,24 +11,29 @@ const navItems = [
   { label: 'Hệ thống showroom', to: '/showrooms' },
 ];
 
-// Hàm trả về class cho link: link của trang đang mở sẽ có màu xanh
 const navLinkClass = ({ isActive }) =>
   `font-medium transition hover:text-blue-600 ${isActive ? 'text-blue-600' : 'text-slate-700'}`;
 
 function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false); // Menu trên điện thoại: mở hay đóng
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    setIsMenuOpen(false);
+    navigate('/');
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
           <CarFront className="text-blue-600" size={28} />
           Car<span className="text-blue-600">Showroom</span>
         </Link>
 
-        {/* Menu trên máy tính: ẩn trên điện thoại (hidden), hiện từ màn hình lớn (lg:flex) */}
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} end className={navLinkClass}>
               {item.label}
@@ -36,25 +41,63 @@ function Header() {
           ))}
         </nav>
 
-        <div className="hidden lg:block">
-          <Link to="/login" className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700">
-            Đăng nhập
-          </Link>
+        {/* Khu vực tài khoản (máy tính) */}
+        <div className="hidden items-center gap-3 lg:flex">
+          {user ? (
+            <>
+              {user.role === 'admin' && (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-200"
+                >
+                  <ShieldCheck size={16} className="text-blue-600" /> Quản trị
+                </Link>
+              )}
+              {user.role === 'sales' && (
+                <Link
+                  to="/sales"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-200"
+                >
+                  <Briefcase size={16} className="text-blue-600" /> Sales
+                </Link>
+              )}
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <User size={16} /> {user.name}
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-600"
+              >
+                <LogOut size={16} /> Đăng xuất
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-600">
+                Đăng nhập
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Đăng ký
+              </Link>
+            </>
+          )}
         </div>
 
-        {/* Nút mở menu trên điện thoại */}
-        <button
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="lg:hidden"
-          aria-label="Mở menu"
-        >
+        {/* Nút mở menu điện thoại */}
+        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="lg:hidden" aria-label="Mở menu">
           {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
       </div>
 
-      {/* Menu trên điện thoại: chỉ hiện khi isMenuOpen = true */}
+      {/* Menu điện thoại */}
       {isMenuOpen && (
-        <nav className="flex flex-col gap-4 border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+        <nav className="flex flex-col gap-3 border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -66,13 +109,47 @@ function Header() {
               {item.label}
             </NavLink>
           ))}
-          <Link
-            to="/login"
-            onClick={() => setIsMenuOpen(false)}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-center font-medium text-white"
-          >
-            Đăng nhập
-          </Link>
+          <hr className="border-slate-200" />
+          {user ? (
+            <>
+              {user.role === 'admin' && (
+                <Link to="/admin" onClick={() => setIsMenuOpen(false)} className="font-medium text-blue-600">
+                  Trang quản trị (Admin)
+                </Link>
+              )}
+              {user.role === 'sales' && (
+                <Link to="/sales" onClick={() => setIsMenuOpen(false)} className="font-medium text-blue-600">
+                  Khu vực Sales
+                </Link>
+              )}
+              <Link to="/profile" onClick={() => setIsMenuOpen(false)} className="font-medium text-slate-700">
+                Hồ sơ ({user.name})
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="rounded-lg border border-red-200 py-2 text-center font-medium text-red-600"
+              >
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <div className="flex gap-2">
+              <Link
+                to="/login"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex-1 rounded-lg border border-slate-300 py-2 text-center font-medium text-slate-700"
+              >
+                Đăng nhập
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex-1 rounded-lg bg-blue-600 py-2 text-center font-medium text-white"
+              >
+                Đăng ký
+              </Link>
+            </div>
+          )}
         </nav>
       )}
     </header>

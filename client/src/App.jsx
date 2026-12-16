@@ -1,21 +1,49 @@
 import { Routes, Route } from 'react-router';
 import MainLayout from './components/layout/MainLayout.jsx';
+import { ProtectedRoute, GuestRoute } from './components/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
+import ForbiddenPage from './pages/ForbiddenPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 function App() {
   return (
     <Routes>
-      {/* Mọi trang bên trong đều dùng chung MainLayout (Header + Footer) */}
       <Route path="/" element={<MainLayout />}>
+        {/* ===== Trang công khai (Public) ===== */}
         <Route index element={<HomePage />} />
         <Route path="vehicles" element={<ComingSoonPage title="Danh sách xe" />} />
         <Route path="vehicles/:id" element={<ComingSoonPage title="Chi tiết xe" />} />
         <Route path="compare" element={<ComingSoonPage title="So sánh xe" />} />
         <Route path="calculator" element={<ComingSoonPage title="Tính giá lăn bánh" />} />
         <Route path="showrooms" element={<ComingSoonPage title="Hệ thống showroom" />} />
-        <Route path="login" element={<ComingSoonPage title="Đăng nhập" />} />
+        <Route path="forbidden" element={<ForbiddenPage />} />
+
+        {/* ===== Chỉ dành cho khách chưa đăng nhập ===== */}
+        <Route element={<GuestRoute />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+        </Route>
+
+        {/* ===== Cần đăng nhập (mọi vai trò) ===== */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
+
+        {/* ===== Chỉ Sales & Admin ===== */}
+        <Route element={<ProtectedRoute allowedRoles={['sales', 'admin']} />}>
+          <Route path="sales" element={<ComingSoonPage title="Khu vực nhân viên Sales" />} />
+        </Route>
+
+        {/* ===== Chỉ Admin ===== */}
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route path="admin" element={<AdminPage />} />
+        </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

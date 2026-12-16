@@ -115,3 +115,44 @@ export const getMe = async (req, res) => {
   // req.user đã được middleware protect tìm sẵn
   res.json({ success: true, data: { user: req.user } });
 };
+
+// @desc    Cập nhật hồ sơ của chính mình (Ownership: chỉ dùng req.user._id)
+// @route   PATCH /api/auth/me
+// @access  Private (profile:manage)
+export const updateMe = async (req, res) => {
+  const { name, phone } = req.body;
+
+  // CHÚ Ý BẢO MẬT: chỉ cho phép sửa name và phone, TUYỆT ĐỐI không cho sửa role hay isActive
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { name, phone },
+    { returnDocument: 'after', runValidators: true }, // returnDocument: 'after' trả về bản ghi SAU khi sửa
+  );
+
+  res.json({
+    success: true,
+    message: 'Cập nhật hồ sơ thành công',
+    data: { user },
+  });
+};
+
+// @desc    Đổi mật khẩu của chính mình
+// @route   PATCH /api/auth/change-password
+// @access  Private (profile:manage)
+export const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  // Lấy thêm trường password để đối chiếu mật khẩu hiện tại
+  const user = await User.findById(req.user._id).select('+password');
+
+  if (!(await user.comparePassword(currentPassword))) {
+    throw new AppError('Mật khẩu hiện tại không đúng', 400);
+  }
+
+  user.password = newPassword; // pre('save') trong Model User sẽ tự băm mật khẩu mới
+  user.tokenVersion += 1;      // Vô hiệu hóa các phiên đăng nhập cũ ở thiết bị khác
+  await user.save();
+
+  // Cấp lại cặp token mới cho chính thiết bị đang thao tác
+  sendAuthResponse(res, user, 200, 'Đổi mật khẩu thành công');
+};
