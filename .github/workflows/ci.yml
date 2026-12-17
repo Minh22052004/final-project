@@ -1,0 +1,60 @@
+name: CI – Lint, Syntax & Build Check
+
+# Khi nào robot CI chạy? Khi push lên main HOẶC mở/cập nhật Pull Request vào main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Công việc 1: kiểm tra phần Frontend (React)
+  client-ci:
+    name: Client (Lint & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client # Mọi lệnh bên dưới tự động chạy trong thư mục client/
+    steps:
+      - name: Lấy mã nguồn (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Cài thư viện (npm ci)
+        run: npm ci
+
+      - name: Kiểm tra chất lượng code (Lint)
+        run: npm run lint
+
+      - name: Đóng gói thử bản Production (Build)
+        run: npm run build
+
+  # Công việc 2: kiểm tra phần Backend (Express) – chạy SONG SONG với client-ci
+  server-ci:
+    name: Server (Install & Syntax Check)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Lấy mã nguồn (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Cài thư viện (npm ci)
+        run: npm ci
+
+      - name: Kiểm tra cú pháp toàn bộ file JS
+        run: find src seed -name "*.js" -print0 | xargs -0 -n1 node --check
