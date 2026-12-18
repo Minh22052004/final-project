@@ -7,6 +7,9 @@ import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
 import userRoutes from './routes/userRoutes.js';
+import brandRoutes from './routes/brandRoutes.js';
+import vehicleRoutes from './routes/vehicleRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 
 // Tạo ứng dụng Express (giống như dựng lên một nhà bếp)
 const app = express();
@@ -56,6 +59,9 @@ app.get('/api/health', (req, res) => {
 // ===== API ROUTES =====
 app.use('/api/auth', authRoutes); // Mọi đường dẫn trong authRoutes được nối thêm /api/auth phía trước
 app.use('/api/users', userRoutes); // Mọi đường dẫn trong userRoutes được nối thêm /api/users phía trước
+app.use('/api/brands', brandRoutes);
+app.use('/api/vehicles', vehicleRoutes);
+app.use('/api/uploads', uploadRoutes);
 // ===== XỬ LÝ LỖI: luôn đặt ở CUỐI CÙNG =====
 app.use(notFound);     // Không tìm thấy đường dẫn -> lỗi 404
 app.use(errorHandler); // Bắt mọi lỗi và trả về JSON thống nhất
