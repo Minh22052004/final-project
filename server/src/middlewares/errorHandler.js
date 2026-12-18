@@ -44,6 +44,18 @@ export const errorHandler = (err, req, res, next) => {
     message = 'Token không hợp lệ';
   }
 
+    // 6. Lỗi upload file của Multer (ảnh quá 5MB, quá 10 ảnh, sai tên trường)
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'Dung lượng mỗi ảnh không được vượt quá 5MB';
+    } else if (err.code === 'LIMIT_FILE_COUNT') {
+      message = 'Chỉ được upload tối đa 10 ảnh mỗi lần';
+    } else {
+      message = `Lỗi upload file: ${err.message}`;
+    }
+  }
+
   res.status(statusCode).json({
     success: false,
     message,
