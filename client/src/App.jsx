@@ -9,10 +9,14 @@ import AdminPage from './pages/AdminPage.jsx';
 import ForbiddenPage from './pages/ForbiddenPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import AdminLayout from './components/layout/AdminLayout.jsx';
+import AdminBrandsPage from './pages/admin/AdminBrandsPage.jsx';
+import AdminVehiclesPage from './pages/admin/AdminVehiclesPage.jsx';
+import AdminVehicleFormPage from './pages/admin/AdminVehicleFormPage.jsx';
 
 function App() {
   return (
-    <Routes>
+    <Route>
       <Route path="/" element={<MainLayout />}>
         {/* ===== Trang công khai (Public) ===== */}
         <Route index element={<HomePage />} />
@@ -34,19 +38,18 @@ function App() {
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 
-        {/* ===== Chỉ Sales & Admin ===== */}
-        <Route element={<ProtectedRoute allowedRoles={['sales', 'admin']} />}>
-          <Route path="sales" element={<ComingSoonPage title="Khu vực nhân viên Sales" />} />
-        </Route>
-
-        {/* ===== Chỉ Admin ===== */}
+                {/* ===== Chỉ Admin ===== */}
         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-          <Route path="admin" element={<AdminPage />} />
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminPage />} />
+            <Route path="brands" element={<AdminBrandsPage />} />
+            <Route path="vehicles" element={<AdminVehiclesPage />} />
+            <Route path="vehicles/new" element={<AdminVehicleFormPage />} />
+            <Route path="vehicles/:id/edit" element={<AdminVehicleFormPage />} />
+          </Route>
         </Route>
-
-        <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+    </Route>
   );
 }
 
