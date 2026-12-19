@@ -1,4 +1,5 @@
 # 🚗 AI-Powered Car Showroom Website
+![CI Status](https://github.com/Minh22052004/final-project/actions/workflows/ci.yml/badge.svg)
 
 Đồ án tốt nghiệp: Website showroom ô tô tích hợp AI chatbot gợi ý xe,
 công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
@@ -28,7 +29,8 @@ công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
 |---|---|---|
 | Tuần 1 (Sprint 0) | Khởi tạo dự án, thiết kế, giao diện tĩnh | ✅ Hoàn thành (`v0.1.0`) |
 | Tuần 2 (Sprint 02) | Xác thực JWT, phân quyền RBAC, Agile Board, Deploy | ✅ Hoàn thành (`v0.2.0`) |
-| Tuần 3 (Sprint 03) | Admin CRUD hãng xe, mẫu xe, upload ảnh Cloudinary | ⏳ Sắp tới |
+| Tuần 3 (Sprint 03) | GitHub Actions CI, Cloudinary Upload, Admin CRUD Hãng & Xe | ✅ Hoàn thành (`v0.3.0`) |
+| Tuần 4 (Sprint 04) | Danh mục xe, tìm kiếm, lọc đa tiêu chí, chi tiết xe, thử Gemini sớm | ⏳ Sắp tới |
 
 ## 👤 Tác giả
 - Sinh viên: (Nguyễn Quang Minh) – (MSSV: GCH221127)
