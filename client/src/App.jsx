@@ -16,7 +16,7 @@ import AdminVehicleFormPage from './pages/admin/AdminVehicleFormPage.jsx';
 
 function App() {
   return (
-    <Route>
+    <Routes>
       <Route path="/" element={<MainLayout />}>
         {/* ===== Trang công khai (Public) ===== */}
         <Route index element={<HomePage />} />
@@ -38,7 +38,12 @@ function App() {
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 
-                {/* ===== Chỉ Admin ===== */}
+        {/* ===== Chỉ Sales & Admin ===== */}
+        <Route element={<ProtectedRoute allowedRoles={['sales', 'admin']} />}>
+          <Route path="sales" element={<ComingSoonPage title="Khu vực nhân viên Sales" />} />
+        </Route>
+
+        {/* ===== Chỉ Admin ===== */}
         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminPage />} />
@@ -48,8 +53,10 @@ function App() {
             <Route path="vehicles/:id/edit" element={<AdminVehicleFormPage />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Route>
+    </Routes>
   );
 }
 
