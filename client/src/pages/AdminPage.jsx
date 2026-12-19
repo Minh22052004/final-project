@@ -16,7 +16,7 @@ function AdminPage() {
   }, []);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
+    <div className="space-y-6">
       <div className="mb-8 flex items-center gap-3">
         <ShieldCheck size={32} className="text-blue-600" />
         <div>
@@ -70,7 +70,7 @@ function AdminPage() {
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
