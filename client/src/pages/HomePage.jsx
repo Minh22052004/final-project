@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import { Search, Bot, CalendarCheck, Calculator, ArrowRight } from 'lucide-react';
 import VehicleCard from '../components/VehicleCard.jsx';
-import { mockVehicles, bodyTypes } from '../data/mockVehicles.js';
+import VehicleCardSkeleton from '../components/VehicleCardSkeleton.jsx';
+import { BODY_TYPE_CARDS } from '../constants/vehicleOptions.js';
+import { getVehicles } from '../services/vehicleService.js';
 
-// 3 bước của mô hình O2O: đây chính là "câu chuyện" của đồ án
 const steps = [
   {
     icon: Search,
@@ -23,9 +25,15 @@ const steps = [
 ];
 
 function HomePage() {
+  // Lấy tối đa 6 mẫu xe nổi bật (isFeatured: true) từ MongoDB, tự động cache bằng TanStack Query
+  const { data: featuredVehicles = [], isLoading, isError } = useQuery({
+    queryKey: ['vehicles', 'featured'],
+    queryFn: () => getVehicles({ featured: true, limit: 6 }),
+  });
+
   return (
     <>
-      {/* ===== HERO: phần đầu trang, gây ấn tượng ===== */}
+      {/* ===== HERO ===== */}
       <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 text-white">
         <div className="mx-auto max-w-7xl px-4 py-20 md:py-28">
           <div className="max-w-2xl">
@@ -61,10 +69,9 @@ function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16">
         <h2 className="mb-8 text-3xl font-bold text-slate-900">Tìm theo kiểu dáng</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-          {bodyTypes.map((type) => (
+          {BODY_TYPE_CARDS.map((type) => (
             <Link
               key={type.value}
-              // Tuần 4: trang danh sách xe sẽ đọc ?bodyType=... để lọc sẵn
               to={`/vehicles?bodyType=${type.value}`}
               className="rounded-xl border border-slate-200 bg-white p-5 text-center transition hover:border-blue-500 hover:shadow-md"
             >
@@ -75,7 +82,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ===== XE NỔI BẬT ===== */}
+      {/* ===== XE NỔI BẬT (DỮ LIỆU THẬT TỪ MONGODB) ===== */}
       <section className="mx-auto max-w-7xl px-4 pb-16">
         <div className="mb-8 flex items-end justify-between">
           <h2 className="text-3xl font-bold text-slate-900">Xe nổi bật</h2>
@@ -83,11 +90,20 @@ function HomePage() {
             Xem tất cả <ArrowRight size={16} />
           </Link>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {mockVehicles.map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
-          ))}
-        </div>
+
+        {isError ? (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">
+            Không tải được danh sách xe nổi bật. Vui lòng thử tải lại trang sau ít phút.
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, idx) => <VehicleCardSkeleton key={idx} />)
+              : featuredVehicles.map((vehicle) => (
+                  <VehicleCard key={vehicle._id} vehicle={vehicle} />
+                ))}
+          </div>
+        )}
       </section>
 
       {/* ===== QUY TRÌNH 3 BƯỚC (O2O) ===== */}
@@ -96,7 +112,7 @@ function HomePage() {
           <h2 className="mb-12 text-center text-3xl font-bold text-slate-900">Mua xe dễ dàng với 3 bước</h2>
           <div className="grid gap-8 md:grid-cols-3">
             {steps.map((step) => {
-              const Icon = step.icon; // Lấy component icon ra để dùng như một thẻ
+              const Icon = step.icon;
               return (
                 <div key={step.title} className="rounded-2xl bg-slate-50 p-8 text-center">
                   <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600">
