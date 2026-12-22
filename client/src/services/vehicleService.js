@@ -16,6 +16,10 @@ export const deleteBrand = (id) => api.delete(`/brands/${id}`).then((res) => res
 export const getVehicles = (params = {}) =>
   api.get('/vehicles', { params }).then((res) => res.data.data.vehicles);
 
+// Trả về đầy đủ { vehicles, total, pagination } cho trang danh sách xe có phân trang
+export const getVehiclesPage = (params = {}) =>
+  api.get('/vehicles', { params }).then((res) => res.data.data);
+
 export const getVehicleDetail = (idOrSlug) =>
   api.get(`/vehicles/${idOrSlug}`).then((res) => res.data.data.vehicle);
 
