@@ -13,7 +13,7 @@ function AdminVehiclesPage() {
 
   const loadVehicles = async () => {
     try {
-      const data = await getVehicles({ includeInactive: true });
+      const data = await getVehicles({ includeInactive: true, limit: 100 });
       setVehicles(data);
     } catch {
       setError('Không tải được danh sách mẫu xe');

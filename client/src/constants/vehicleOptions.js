@@ -26,6 +26,21 @@ export const ORIGINS = [
   { value: 'cbu', label: 'Nhập khẩu nguyên chiếc (CBU)' },
 ];
 
+export const TRANSMISSION_SHORT_LABELS = {
+  automatic: 'Tự động',
+  manual: 'Số sàn',
+  cvt: 'CVT',
+  dct: 'DCT',
+};
+
+export const BODY_TYPE_CARDS = [
+  { label: 'Sedan', value: 'sedan', description: 'Gọn gàng, tiết kiệm' },
+  { label: 'SUV', value: 'suv', description: 'Gầm cao, đa dụng' },
+  { label: 'MPV', value: 'mpv', description: '7 chỗ cho gia đình' },
+  { label: 'Bán tải', value: 'pickup', description: 'Mạnh mẽ, chở hàng' },
+  { label: 'Hatchback', value: 'hatchback', description: 'Nhỏ gọn đô thị' },
+];
+
 // Biến mảng [{ value, label }] thành object { sedan: 'Sedan', suv: 'SUV', ... } để tra nhanh
 const toLabelMap = (list) => Object.fromEntries(list.map((item) => [item.value, item.label]));
 

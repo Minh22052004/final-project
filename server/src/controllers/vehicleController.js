@@ -3,20 +3,135 @@ import Brand from '../models/Brand.js';
 import Vehicle from '../models/Vehicle.js';
 import AppError from '../utils/AppError.js';
 
-// @desc    Lấy danh sách mẫu xe (Tuần 4 sẽ bổ sung lọc đa tiêu chí & phân trang)
+// Thoát các ký tự đặc biệt của Regex (VD: ".", "+", "?") để tránh lỗi và chống tấn công ReDoS
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Tách chuỗi phân cách bằng dấu phẩy: "suv,mpv" -> ['suv', 'mpv']
+const parseCsv = (value) =>
+  String(value || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+// Bảng ánh xạ kiểu sắp xếp cho phép (whitelist - không bao giờ truyền thẳng input của khách vào sort)
+const SORT_OPTIONS = {
+  newest: { createdAt: -1 },
+  price_asc: { minPrice: 1 },
+  price_desc: { minPrice: -1 },
+  name_asc: { name: 1 },
+};
+
+// @desc    Lấy danh sách mẫu xe (hỗ trợ tìm kiếm, lọc đa tiêu chí, sắp xếp, phân trang)
 // @route   GET /api/vehicles
 // @access  Public
 export const getVehicles = async (req, res) => {
-  const filter = req.query.includeInactive === 'true' ? {} : { isActive: true };
+  const {
+    q,
+    brand,
+    bodyType,
+    minPrice,
+    maxPrice,
+    seats,
+    fuelType,
+    transmission,
+    origin,
+    featured,
+    includeInactive,
+    sort = 'newest',
+  } = req.query;
 
-  // populate('brand', ...): tự động nối thông tin hãng xe (name, slug, logo) thay vì chỉ trả _id
-  const vehicles = await Vehicle.find(filter)
-    .populate('brand', 'name slug logo')
-    .sort({ createdAt: -1 });
+  const filter = includeInactive === 'true' ? {} : { isActive: true };
+
+  // 1. Lọc xe nổi bật (dùng cho Trang chủ)
+  if (featured === 'true') {
+    filter.isFeatured = true;
+  }
+
+  // 2. Lọc theo hãng xe (hỗ trợ truyền ObjectId HOẶC slug, nhiều hãng cách nhau bởi dấu phẩy)
+  if (brand) {
+    const brandTokens = parseCsv(brand);
+    const objectIds = brandTokens.filter((t) => mongoose.isValidObjectId(t));
+    const slugs = brandTokens.filter((t) => !mongoose.isValidObjectId(t)).map((s) => s.toLowerCase());
+
+    const matchedIds = [...objectIds];
+    if (slugs.length > 0) {
+      const matchedBrands = await Brand.find({ slug: { $in: slugs } }).select('_id');
+      matchedIds.push(...matchedBrands.map((b) => b._id));
+    }
+
+    // Nếu người dùng lọc theo 1 hãng không tồn tại -> trả danh sách rỗng luôn
+    if (matchedIds.length === 0) {
+      return res.json({
+        success: true,
+        data: { vehicles: [], total: 0, pagination: { page: 1, limit: 9, total: 0, totalPages: 0 } },
+      });
+    }
+    filter.brand = { $in: matchedIds };
+  }
+
+  // 3. Lọc theo kiểu dáng, nhiên liệu, hộp số, số chỗ, xuất xứ
+  if (bodyType) filter.bodyType = { $in: parseCsv(bodyType) };
+  if (fuelType) filter.fuelTypes = { $in: parseCsv(fuelType) };
+  if (transmission) filter.transmissions = { $in: parseCsv(transmission) };
+  if (origin) filter.origin = { $in: parseCsv(origin) };
+
+  if (seats) {
+    const seatNumbers = parseCsv(seats).map(Number).filter((n) => !Number.isNaN(n));
+    if (seatNumbers.length > 0) {
+      filter.seatsList = { $in: seatNumbers };
+    }
+  }
+
+  // 4. Lọc theo khoảng giá (dùng $elemMatch để đảm bảo có ít nhất 1 phiên bản nằm trong tầm giá)
+  const priceQuery = {};
+  if (minPrice !== undefined && minPrice !== '' && !Number.isNaN(Number(minPrice))) {
+    priceQuery.$gte = Number(minPrice);
+  }
+  if (maxPrice !== undefined && maxPrice !== '' && !Number.isNaN(Number(maxPrice))) {
+    priceQuery.$lte = Number(maxPrice);
+  }
+  if (Object.keys(priceQuery).length > 0) {
+    filter.variants = { $elemMatch: { price: priceQuery } };
+  }
+
+  // 5. Tìm kiếm theo từ khóa (tìm trong tên xe, mô tả, điểm nổi bật VÀ tên hãng)
+  if (q && q.trim()) {
+    const regex = new RegExp(escapeRegex(q.trim()), 'i'); // 'i' = không phân biệt hoa/thường
+    const matchingBrands = await Brand.find({ name: regex }).select('_id');
+    const brandIds = matchingBrands.map((b) => b._id);
+
+    filter.$or = [
+      { name: regex },
+      { description: regex },
+      { highlights: regex },
+      ...(brandIds.length > 0 ? [{ brand: { $in: brandIds } }] : []),
+    ];
+  }
+
+  // 6. Phân trang & Sắp xếp
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 9));
+  const skip = (page - 1) * limit;
+  const sortOrder = SORT_OPTIONS[sort] || SORT_OPTIONS.newest;
+
+  // Chạy SONG SONG truy vấn lấy danh sách và đếm tổng số bản ghi cho nhanh
+  const [vehicles, total] = await Promise.all([
+    Vehicle.find(filter).populate('brand', 'name slug logo').sort(sortOrder).skip(skip).limit(limit),
+    Vehicle.countDocuments(filter),
+  ]);
 
   res.json({
     success: true,
-    data: { vehicles, total: vehicles.length },
+    data: {
+      vehicles,
+      total,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    },
   });
 };
 
