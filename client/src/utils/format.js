@@ -7,3 +7,7 @@ export const formatPrice = (vnd) => {
   const trieu = Math.round(vnd / 1_000_000);
   return `${trieu.toLocaleString('vi-VN')} triệu`;
 };
+
+// Định dạng đầy đủ VND: 829000000 -> "829.000.000 ₫"
+export const formatVND = (vnd) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(vnd || 0);

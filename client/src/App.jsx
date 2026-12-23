@@ -14,6 +14,7 @@ import AdminBrandsPage from './pages/admin/AdminBrandsPage.jsx';
 import AdminVehiclesPage from './pages/admin/AdminVehiclesPage.jsx';
 import AdminVehicleFormPage from './pages/admin/AdminVehicleFormPage.jsx';
 import VehiclesPage from './pages/VehiclesPage.jsx';
+import VehicleDetailPage from './pages/VehicleDetailPage.jsx';
 
 function App() {
   return (
@@ -22,7 +23,8 @@ function App() {
         {/* ===== Trang công khai (Public) ===== */}
         <Route index element={<HomePage />} />
         <Route path="vehicles" element={<VehiclesPage />} />
-        <Route path="vehicles/:id" element={<ComingSoonPage title="Chi tiết xe" />} />
+        <Route path="vehicles/:slug" element={<VehicleDetailPage />} />
+        <Route path="test-drive" element={<ComingSoonPage title="Đặt lịch lái thử" />} />
         <Route path="compare" element={<ComingSoonPage title="So sánh xe" />} />
         <Route path="calculator" element={<ComingSoonPage title="Tính giá lăn bánh" />} />
         <Route path="showrooms" element={<ComingSoonPage title="Hệ thống showroom" />} />
