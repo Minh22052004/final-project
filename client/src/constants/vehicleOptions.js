@@ -41,6 +41,22 @@ export const BODY_TYPE_CARDS = [
   { label: 'Hatchback', value: 'hatchback', description: 'Nhỏ gọn đô thị' },
 ];
 
+export const PRICE_RANGES = [
+  { id: 'under-600', label: 'Dưới 600 triệu', min: '', max: '600000000' },
+  { id: '600-800', label: '600 – 800 triệu', min: '600000000', max: '800000000' },
+  { id: '800-1000', label: '800 triệu – 1 tỷ', min: '800000000', max: '1000000000' },
+  { id: 'over-1000', label: 'Trên 1 tỷ', min: '1000000000', max: '' },
+];
+
+export const SEAT_OPTIONS = [5, 7, 8];
+
+export const SORT_CHOICES = [
+  { value: 'newest', label: 'Mới nhất' },
+  { value: 'price_asc', label: 'Giá: Thấp đến cao' },
+  { value: 'price_desc', label: 'Giá: Cao đến thấp' },
+  { value: 'name_asc', label: 'Tên xe: A → Z' },
+];
+
 // Biến mảng [{ value, label }] thành object { sedan: 'Sedan', suv: 'SUV', ... } để tra nhanh
 const toLabelMap = (list) => Object.fromEntries(list.map((item) => [item.value, item.label]));
 
