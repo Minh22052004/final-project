@@ -7,6 +7,8 @@ import {
   FUEL_TYPES,
   TRANSMISSIONS,
   ORIGINS,
+  VEHICLE_CONDITIONS,
+  STOCK_STATUSES,
 } from '../../constants/vehicleOptions.js';
 import {
   getBrands,
@@ -52,6 +54,10 @@ function AdminVehicleFormPage() {
     modelYear: 2026,
     bodyType: 'suv',
     origin: 'ckd',
+    condition: 'used',
+    mileageKm: 0,
+    registrationCity: 'Hà Nội',
+    stockStatus: 'available',
     description: '',
     highlightsText: '', // Nhập mỗi điểm nổi bật 1 dòng -> tự tách thành mảng khi gửi
     thumbnail: '',
@@ -78,6 +84,10 @@ function AdminVehicleFormPage() {
             modelYear: vehicle.modelYear || 2026,
             bodyType: vehicle.bodyType,
             origin: vehicle.origin || 'ckd',
+            condition: vehicle.condition || 'used',
+            mileageKm: vehicle.mileageKm ?? 0,
+            registrationCity: vehicle.registrationCity || '',
+            stockStatus: vehicle.stockStatus || 'available',
             description: vehicle.description || '',
             highlightsText: (vehicle.highlights || []).join('\n'),
             thumbnail: vehicle.thumbnail || '',
@@ -121,6 +131,10 @@ function AdminVehicleFormPage() {
       modelYear: Number(form.modelYear),
       bodyType: form.bodyType,
       origin: form.origin,
+      condition: form.condition,
+      mileageKm: Number(form.mileageKm || 0),
+      registrationCity: form.registrationCity.trim(),
+      stockStatus: form.stockStatus,
       description: form.description.trim(),
       highlights: form.highlightsText
         .split('\n')
@@ -242,7 +256,7 @@ function AdminVehicleFormPage() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Đời xe</label>
               <input
@@ -264,6 +278,53 @@ function AdminVehicleFormPage() {
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Tình trạng xe</label>
+            <select
+              value={form.condition}
+              onChange={(e) => setForm({ ...form, condition: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
+            >
+              {VEHICLE_CONDITIONS.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Trạng thái kho</label>
+            <select
+              value={form.stockStatus}
+              onChange={(e) => setForm({ ...form, stockStatus: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
+            >
+              {STOCK_STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Số km đã đi (ODO)</label>
+            <input
+              type="number"
+              min={0}
+              step={500}
+              placeholder="VD: 18500"
+              value={form.mileageKm}
+              onChange={(e) => setForm({ ...form, mileageKm: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Biển số / Nơi đăng ký</label>
+            <input
+              type="text"
+              placeholder="VD: Hà Nội, TP.HCM, Biển tỉnh..."
+              value={form.registrationCity}
+              onChange={(e) => setForm({ ...form, registrationCity: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
+            />
           </div>
         </div>
 

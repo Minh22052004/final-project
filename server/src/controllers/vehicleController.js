@@ -18,6 +18,8 @@ const SORT_OPTIONS = {
   newest: { createdAt: -1 },
   price_asc: { minPrice: 1 },
   price_desc: { minPrice: -1 },
+  mileage_asc: { mileageKm: 1 }, // ODO thấp nhất lên đầu
+  year_desc: { modelYear: -1 },  // Đời mới nhất lên đầu
   name_asc: { name: 1 },
 };
 
@@ -35,6 +37,9 @@ export const getVehicles = async (req, res) => {
     fuelType,
     transmission,
     origin,
+    condition,
+    stockStatus,
+    maxMileage,
     featured,
     includeInactive,
     sort = 'newest',
@@ -74,6 +79,11 @@ export const getVehicles = async (req, res) => {
   if (fuelType) filter.fuelTypes = { $in: parseCsv(fuelType) };
   if (transmission) filter.transmissions = { $in: parseCsv(transmission) };
   if (origin) filter.origin = { $in: parseCsv(origin) };
+  if (condition) filter.condition = { $in: parseCsv(condition) };
+  if (stockStatus) filter.stockStatus = { $in: parseCsv(stockStatus) };
+  if (maxMileage !== undefined && maxMileage !== '' && !Number.isNaN(Number(maxMileage))) {
+    filter.mileageKm = { $lte: Number(maxMileage) };
+  }
 
   if (seats) {
     const seatNumbers = parseCsv(seats).map(Number).filter((n) => !Number.isNaN(n));

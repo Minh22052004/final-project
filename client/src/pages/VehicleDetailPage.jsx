@@ -17,12 +17,14 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { getVehicleDetail } from '../services/vehicleService.js';
-import { formatPrice, formatVND } from '../utils/format.js';
+import { formatPrice, formatVND, formatMileage } from '../utils/format.js';
 import {
   BODY_TYPE_LABELS,
   FUEL_TYPE_LABELS,
   TRANSMISSION_LABELS,
   TRANSMISSION_SHORT_LABELS,
+    STOCK_STATUS_LABELS,
+    CONDITION_LABELS
 } from '../constants/vehicleOptions.js';
 
 const ORIGIN_LABELS = {
@@ -76,6 +78,9 @@ function VehicleDetailContent({ vehicle }) {
 
   const specRows = selectedVariant
     ? [
+        { label: 'Tình trạng', value: vehicle.condition === 'new' ? 'Xe mới 100%' : 'Xe lướt / Đã qua sử dụng' },
+        { label: 'Số km đã đi (ODO)', value: vehicle.condition === 'new' ? '0 km (Xe mới)' : formatMileage(vehicle.mileageKm) },
+        { label: 'Biển số / Đăng ký', value: vehicle.registrationCity || 'Liên hệ showroom' },
         { label: 'Phiên bản', value: selectedVariant.name },
         { label: 'Giá niêm yết', value: formatVND(selectedVariant.price) },
         { label: 'Kiểu dáng', value: BODY_TYPE_LABELS[vehicle.bodyType] || vehicle.bodyType },
@@ -270,7 +275,29 @@ function VehicleDetailContent({ vehicle }) {
                   <p className="mt-0.5 text-xs text-slate-500">
                     Giá niêm yết bản <strong>{selectedVariant.name}</strong> ({formatPrice(selectedVariant.price)}) · Chưa bao gồm chi phí lăn bánh
                   </p>
+                                <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
+                  {CONDITION_LABELS[vehicle.condition] || 'Xe lướt'} · {formatMileage(vehicle.mileageKm)}
+                </span>
+                {vehicle.registrationCity && (
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
+                    Biển {vehicle.registrationCity}
+                  </span>
+                )}
+                <span
+                  className={`rounded-full px-3 py-1 font-semibold ${
+                    vehicle.stockStatus === 'sold'
+                      ? 'bg-slate-200 text-slate-700'
+                      : vehicle.stockStatus === 'deposited'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-green-100 text-green-700'
+                  }`}
+                >
+                  {STOCK_STATUS_LABELS[vehicle.stockStatus] || 'Sẵn xe'}
+                </span>
+              </div>
                 </div>
+                
               )}
             </div>
 
@@ -337,29 +364,45 @@ function VehicleDetailContent({ vehicle }) {
               </div>
             )}
 
-            {/* Các nút hành động O2O */}
-            <div className="space-y-2.5">
+                      {/* Các nút hành động O2O */}
+          <div className="space-y-2.5">
+            {vehicle.stockStatus === 'sold' ? (
+              <Link
+                to="/vehicles"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 py-3 font-semibold text-white hover:bg-slate-800"
+              >
+                Xe này đã bán · Xem xe tương tự tại salon
+              </Link>
+            ) : (
               <Link
                 to={`/test-drive${prefillQuery}`}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700"
               >
-                <CalendarCheck size={18} /> Đặt lịch lái thử ngay
+                <CalendarCheck size={18} /> Đặt lịch xem xe &amp; lái thử
               </Link>
-              <div className="grid grid-cols-2 gap-2.5">
-                <Link
-                  to={`/calculator${prefillQuery}`}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-800 hover:border-blue-500 hover:text-blue-600"
-                >
-                  <Calculator size={16} /> Tính lăn bánh
-                </Link>
-                <Link
-                  to="/compare"
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-800 hover:border-blue-500 hover:text-blue-600"
-                >
-                  <Scale size={16} /> So sánh xe
-                </Link>
-              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link
+                to={`/calculator${prefillQuery}`}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-800 hover:border-blue-500 hover:text-blue-600"
+              >
+                <Calculator size={16} /> Tính lăn bánh
+              </Link>
+              <Link
+                to="/compare"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-800 hover:border-blue-500 hover:text-blue-600"
+              >
+                <Scale size={16} /> So sánh xe
+              </Link>
             </div>
+
+            <div className="rounded-xl bg-blue-50/70 p-3.5 text-xs text-slate-700 space-y-1.5">
+              <p className="font-semibold text-blue-800">Cam kết chất lượng tại salon:</p>
+              <p>✓ Không đâm đụng, không ngập nước, động cơ &amp; hộp số nguyên bản</p>
+              <p>✓ Hồ sơ pháp lý minh bạch, hỗ trợ sang tên &amp; kiểm tra hãng toàn quốc</p>
+            </div>
+          </div>
           </div>
         </div>
       </div>

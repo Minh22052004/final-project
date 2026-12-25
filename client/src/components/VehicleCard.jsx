@@ -1,21 +1,25 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Car, Fuel, Users, Settings2 } from 'lucide-react';
-import { formatPrice } from '../utils/format.js';
+import { Car, Fuel, Users, Settings2, Gauge, MapPin } from 'lucide-react';
+import { formatPrice, formatMileage } from '../utils/format.js';
 import {
   BODY_TYPE_LABELS,
   FUEL_TYPE_LABELS,
   TRANSMISSION_SHORT_LABELS,
+  STOCK_STATUS_LABELS,
 } from '../constants/vehicleOptions.js';
+
+const stockBadgeStyles = {
+  deposited: 'bg-amber-500 text-white',
+  sold: 'bg-slate-800 text-white',
+};
 
 function VehicleCard({ vehicle }) {
   const [imageError, setImageError] = useState(false);
 
-  // Ưu tiên ảnh đại diện, nếu chưa có thì lấy ảnh đầu tiên trong thư viện
   const coverImage = vehicle.thumbnail || vehicle.images?.[0] || '';
   const showPlaceholder = !coverImage || imageError;
 
-  // Định dạng thông số tóm tắt từ mảng tổng hợp (VD: [5, 7] -> "5–7 chỗ")
   const seats = vehicle.seatsList?.length ? [...vehicle.seatsList].sort((a, b) => a - b) : [];
   const seatsLabel =
     seats.length > 1 ? `${seats[0]}–${seats[seats.length - 1]} chỗ` : seats[0] ? `${seats[0]} chỗ` : '—';
@@ -25,6 +29,9 @@ function VehicleCard({ vehicle }) {
 
   const transLabel =
     vehicle.transmissions?.map((t) => TRANSMISSION_SHORT_LABELS[t] || t).slice(0, 1).join('') || '—';
+
+  const isSold = vehicle.stockStatus === 'sold';
+  const showStockBadge = vehicle.stockStatus && vehicle.stockStatus !== 'available';
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
@@ -39,12 +46,25 @@ function VehicleCard({ vehicle }) {
             src={coverImage}
             alt={vehicle.name}
             onError={() => setImageError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className={`h-full w-full object-cover transition duration-300 group-hover:scale-105 ${
+              isSold ? 'grayscale-[40%]' : ''
+            }`}
           />
         )}
-        {vehicle.variants?.length > 1 && (
-          <span className="absolute left-3 top-3 rounded-full bg-slate-900/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            {vehicle.variants.length} phiên bản
+
+        {/* Huy hiệu góc trái: Năm sản xuất hoặc số phiên bản */}
+        <span className="absolute left-3 top-3 rounded-full bg-slate-900/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+          {vehicle.variants?.length > 1 ? `${vehicle.variants.length} phiên bản` : `Đời ${vehicle.modelYear}`}
+        </span>
+
+        {/* Huy hiệu góc phải: Đã nhận cọc / Đã bán */}
+        {showStockBadge && (
+          <span
+            className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow ${
+              stockBadgeStyles[vehicle.stockStatus] || 'bg-slate-800 text-white'
+            }`}
+          >
+            {STOCK_STATUS_LABELS[vehicle.stockStatus]}
           </span>
         )}
       </Link>
@@ -63,8 +83,22 @@ function VehicleCard({ vehicle }) {
         </Link>
 
         <p className="mt-1 text-slate-600">
-          Giá từ <span className="text-xl font-bold text-red-600">{formatPrice(vehicle.minPrice)}</span>
+          Giá <span className="text-xl font-bold text-red-600">{formatPrice(vehicle.minPrice)}</span>
         </p>
+
+        {/* Thông tin xe lướt: ODO + Biển số */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1">
+            <Gauge size={14} className="text-blue-600" />
+            {vehicle.condition === 'new' ? 'Xe mới 100%' : formatMileage(vehicle.mileageKm)}
+          </span>
+          {vehicle.registrationCity && (
+            <span className="inline-flex items-center gap-1">
+              <MapPin size={14} className="text-blue-600" />
+              Biển {vehicle.registrationCity}
+            </span>
+          )}
+        </div>
 
         <ul className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
           <li className="flex items-center gap-1 truncate"><Users size={15} className="shrink-0" /> {seatsLabel}</li>

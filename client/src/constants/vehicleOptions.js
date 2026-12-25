@@ -51,10 +51,40 @@ export const PRICE_RANGES = [
 export const SEAT_OPTIONS = [5, 7, 8];
 
 export const SORT_CHOICES = [
-  { value: 'newest', label: 'Mới nhất' },
+  { value: 'newest', label: 'Mới đăng nhất' },
   { value: 'price_asc', label: 'Giá: Thấp đến cao' },
   { value: 'price_desc', label: 'Giá: Cao đến thấp' },
+  { value: 'mileage_asc', label: 'ODO: Chạy ít nhất' },
+  { value: 'year_desc', label: 'Đời xe: Mới nhất' },
   { value: 'name_asc', label: 'Tên xe: A → Z' },
+];
+
+export const VEHICLE_CONDITIONS = [
+  { value: 'used', label: 'Xe lướt / Đã qua sử dụng' },
+  { value: 'new', label: 'Xe mới 100%' },
+];
+
+export const CONDITION_LABELS = {
+  used: 'Xe lướt',
+  new: 'Xe mới',
+};
+
+export const STOCK_STATUSES = [
+  { value: 'available', label: 'Sẵn xe tại salon' },
+  { value: 'deposited', label: 'Đã nhận cọc' },
+  { value: 'sold', label: 'Đã bán' },
+];
+
+export const STOCK_STATUS_LABELS = {
+  available: 'Sẵn xe',
+  deposited: 'Đã nhận cọc',
+  sold: 'Đã bán',
+};
+
+export const MILEAGE_RANGES = [
+  { label: 'Dưới 20.000 km', max: '20000' },
+  { label: 'Dưới 50.000 km', max: '50000' },
+  { label: 'Dưới 100.000 km', max: '100000' },
 ];
 
 // Biến mảng [{ value, label }] thành object { sedan: 'Sedan', suv: 'SUV', ... } để tra nhanh
@@ -63,3 +93,6 @@ const toLabelMap = (list) => Object.fromEntries(list.map((item) => [item.value, 
 export const BODY_TYPE_LABELS = toLabelMap(BODY_TYPES);
 export const FUEL_TYPE_LABELS = toLabelMap(FUEL_TYPES);
 export const TRANSMISSION_LABELS = toLabelMap(TRANSMISSIONS);
+
+// Định dạng số km đã đi: 18500 -> "18.500 km"
+export const formatMileage = (km) => `${Number(km || 0).toLocaleString('vi-VN')} km`;
