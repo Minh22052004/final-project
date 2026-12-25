@@ -30,7 +30,7 @@ function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
           <CarFront className="text-blue-600" size={28} />
-          Car<span className="text-blue-600">Showroom</span>
+          Auto<span className="text-blue-600">79</span>
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">

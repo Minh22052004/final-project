@@ -11,11 +11,11 @@ function Footer() {
         <div>
           <Link to="/" className="mb-4 flex items-center gap-2 text-xl font-bold text-white">
             <CarFront className="text-blue-500" size={28} />
-            CarShowroom
+            Auto 79
           </Link>
           <p className="text-sm leading-relaxed">
             Tìm hiểu xe trực tuyến, nhận tư vấn từ trợ lý AI và đặt lịch lái thử
-            tại hệ thống showroom của chúng tôi.
+            tại Auto 79 Cẩm Khê.
           </p>
         </div>
 
@@ -32,8 +32,8 @@ function Footer() {
         <div>
           <h4 className="mb-4 font-semibold text-white">Liên hệ</h4>
           <ul className="space-y-3 text-sm">
-            <li className="flex items-center gap-2"><MapPin size={16} /> 123 Đường ABC, Hà Nội</li>
-            <li className="flex items-center gap-2"><Phone size={16} /> 1900 1234</li>
+            <li className="flex items-center gap-2"><MapPin size={16} /> Km79 Đường Sai Nga, Cẩm Khê, Phú Thọ</li>
+            <li className="flex items-center gap-2"><Phone size={16} /> 0982223888</li>
             <li className="flex items-center gap-2"><Mail size={16} /> contact@carshowroom.vn</li>
           </ul>
         </div>

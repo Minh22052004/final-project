@@ -33,30 +33,40 @@ function HomePage() {
 
   return (
     <>
-      {/* ===== HERO ===== */}
-      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-20 md:py-28">
+            {/* ===== HERO: ẢNH BÌA SHOWROOM THẬT ===== */}
+      <section className="relative overflow-hidden bg-slate-900 text-white">
+        {/* Ảnh thật showroom của gia đình */}
+        <img
+          src="/images/showroom-hero.jpg"
+          alt="Showroom ô tô của chúng tôi"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        {/* Lớp phủ tối chuyển sắc: trái tối hơn để nổi chữ trắng, phải sáng hơn để khoe rõ ảnh showroom */}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/65 to-slate-900/25" />
+
+        {/* Nội dung chữ & nút bấm (relative z-10 để nổi lên trên ảnh) */}
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-24 md:py-32">
           <div className="max-w-2xl">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-4 py-1 text-sm text-blue-200">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-500/25 px-4 py-1 text-sm text-blue-100 backdrop-blur-sm">
               <Bot size={16} /> Tích hợp trợ lý AI tư vấn chọn xe
             </span>
             <h1 className="text-4xl font-bold leading-tight md:text-6xl">
               Tìm chiếc xe <span className="text-blue-400">phù hợp nhất</span> với bạn
             </h1>
-            <p className="mt-6 text-lg text-slate-300">
-              Khám phá các mẫu xe mới nhất, so sánh, tính chi phí lăn bánh và đặt lịch
-              lái thử tại showroom chỉ trong vài phút.
+            <p className="mt-6 text-lg text-slate-200">
+              Khám phá các mẫu xe đang trưng bày tại showroom, so sánh, tính chi phí lăn bánh và đặt lịch
+              lái thử trực tiếp chỉ trong vài phút.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
                 to="/vehicles"
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold hover:bg-blue-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold shadow-lg hover:bg-blue-700"
               >
                 Khám phá xe <ArrowRight size={18} />
               </Link>
               <Link
                 to="/calculator"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-6 py-3 font-semibold hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3 font-semibold backdrop-blur-sm hover:bg-white/20"
               >
                 <Calculator size={18} /> Tính giá lăn bánh
               </Link>
