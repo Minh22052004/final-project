@@ -5,6 +5,7 @@ import {
   TRANSMISSIONS,
   PRICE_RANGES,
   SEAT_OPTIONS,
+  MILEAGE_RANGES
 } from '../../constants/vehicleOptions.js';
 
 function VehicleFilterSidebar({
@@ -12,6 +13,7 @@ function VehicleFilterSidebar({
   filters,          // { brand: [], bodyType: [], seats: [], fuelType: [], transmission: [], minPrice, maxPrice }
   onToggleMulti,    // (key, value) => bật/tắt 1 lựa chọn trong danh sách nhiều chọn
   onSelectPrice,    // (min, max) => chọn hoặc bỏ chọn khoảng giá
+  onSelectMaxMileage, // (max) => chọn hoặc bỏ chọn số km tối đa
   onClearAll,       // Xóa toàn bộ bộ lọc
   activeFilterCount,
 }) {
@@ -135,6 +137,30 @@ function VehicleFilterSidebar({
           ))}
         </div>
       </div>
+
+          {/* Số km tối đa (ODO) */}
+    <div className="border-t border-slate-100 pt-4">
+      <h3 className="mb-2.5 text-sm font-semibold text-slate-800">Số km đã đi (ODO)</h3>
+      <div className="grid grid-cols-1 gap-2">
+        {MILEAGE_RANGES.map((m) => {
+          const active = filters.maxMileage === m.max;
+          return (
+            <button
+              key={m.max}
+              type="button"
+              onClick={() => onSelectMaxMileage(active ? '' : m.max)}
+              className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition ${
+                active
+                  ? 'border-blue-600 bg-blue-50 text-blue-700'
+                  : 'border-slate-200 text-slate-700 hover:border-blue-400'
+              }`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
 
       {/* 6. Hộp số */}
       <div className="border-t border-slate-100 pt-4">

@@ -31,6 +31,7 @@ function VehiclesPage() {
     transmission: splitParam(searchParams.get('transmission')),
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
+    maxMileage: searchParams.get('maxMileage') || ''
   };
 
   // Trạng thái ô nhập tìm kiếm (chỉ đẩy lên URL khi bấm Tìm / Enter để tránh gọi API từng ký tự)
@@ -49,6 +50,7 @@ function VehiclesPage() {
     ...(filters.transmission.length && { transmission: filters.transmission.join(',') }),
     ...(filters.minPrice && { minPrice: filters.minPrice }),
     ...(filters.maxPrice && { maxPrice: filters.maxPrice }),
+    ...(filters.maxMileage && { maxMileage: filters.maxMileage })
   };
 
   // Lấy danh sách hãng xe (cache 5 phút vì ít thay đổi)
@@ -75,6 +77,7 @@ function VehiclesPage() {
     filters.seats.length +
     filters.fuelType.length +
     filters.transmission.length +
+    (filters.maxMileage ? 1 : 0) +
     (filters.minPrice || filters.maxPrice ? 1 : 0) +
     (q ? 1 : 0);
 
@@ -107,6 +110,13 @@ function VehiclesPage() {
       else next.delete('maxPrice');
     });
   };
+
+  const handleSelectMaxMileage = (val) => {
+  updateParams((next) => {
+    if (val) next.set('maxMileage', val);
+    else next.delete('maxMileage');
+  });
+};
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -223,6 +233,7 @@ function VehiclesPage() {
             onSelectPrice={handleSelectPrice}
             onClearAll={handleClearAll}
             activeFilterCount={activeFilterCount}
+            onSelectMaxMileage={handleSelectMaxMileage}
           />
         </aside>
 
