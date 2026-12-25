@@ -121,6 +121,26 @@ const vehicleSchema = new mongoose.Schema(
       enum: ['ckd', 'cbu'], // ckd: lắp ráp trong nước | cbu: nhập khẩu nguyên chiếc
       default: 'ckd',
     },
+        condition: {
+      type: String,
+      enum: ['used', 'new'], // used: xe lướt / đã qua sử dụng | new: xe mới
+      default: 'used',
+    },
+    mileageKm: {
+      type: Number,
+      default: 0, // Số km đã đi (ODO)
+      min: [0, 'Số km không được âm'],
+    },
+    registrationCity: {
+      type: String,
+      trim: true,
+      default: '', // VD: 'Hà Nội', 'TP.HCM', 'Biển tỉnh'
+    },
+    stockStatus: {
+      type: String,
+      enum: ['available', 'deposited', 'sold'], // sẵn xe | đã nhận cọc | đã bán
+      default: 'available',
+    },
     description: {
       type: String,
       required: [true, 'Vui lòng nhập mô tả xe'],
@@ -173,8 +193,13 @@ const vehicleSchema = new mongoose.Schema(
 
 // Tự sinh slug + tự tính các trường tổng hợp từ mảng variants
 vehicleSchema.pre('validate', async function () {
-  if (this.name && (!this.slug || this.isModified('name'))) {
-    this.slug = slugify(this.name);
+    if (this.name && (!this.slug || this.isModified('name'))) {
+    const baseSlug = slugify(this.name);
+    const exists = await this.constructor.exists({ slug: baseSlug, _id: { $ne: this._id } });
+    // Nếu đã có xe cùng tên (VD 2 chiếc Mazda CX-5) -> tự gắn thêm năm + mã ngắn
+    this.slug = exists
+      ? `${baseSlug}-${this.modelYear}-${Date.now().toString(36).slice(-4)}`
+      : baseSlug;
   }
 
   if (this.variants?.length > 0) {
