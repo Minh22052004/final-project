@@ -30,7 +30,8 @@ công cụ tính giá lăn bánh / trả góp và đặt lịch lái thử.
 | Tuần 1 (Sprint 0) | Khởi tạo dự án, thiết kế, giao diện tĩnh | ✅ Hoàn thành (`v0.1.0`) |
 | Tuần 2 (Sprint 02) | Xác thực JWT, phân quyền RBAC, Agile Board, Deploy | ✅ Hoàn thành (`v0.2.0`) |
 | Tuần 3 (Sprint 03) | GitHub Actions CI, Cloudinary Upload, Admin CRUD Hãng & Xe | ✅ Hoàn thành (`v0.3.0`) |
-| Tuần 4 (Sprint 04) | Danh mục xe, tìm kiếm, lọc đa tiêu chí, chi tiết xe, thử Gemini sớm | ⏳ Sắp tới |
+| Tuần 4 (Sprint 04) | Danh mục xe, lọc đa tiêu chí đồng bộ URL, chi tiết xe, thử Gemini AI | ✅ Hoàn thành (`v0.4.0`) |
+| Tuần 5 (Sprint 05) | Wishlist, so sánh xe, hệ thống showroom + bản đồ Leaflet, tin tức | ⏳ Sắp tới |
 
 ## 👤 Tác giả
 - Sinh viên: (Nguyễn Quang Minh) – (MSSV: GCH221127)
