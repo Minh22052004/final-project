@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
-import { CarFront, Menu, X, User, LogOut, ShieldCheck, Briefcase } from 'lucide-react';
+import { CarFront, Menu, X, User, LogOut, ShieldCheck, Briefcase, Heart } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useWishlist } from '../../hooks/useWishlist.js';
 
 const navItems = [
   { label: 'Trang chủ', to: '/' },
@@ -18,6 +19,7 @@ function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { wishlistCount } = useWishlist();
 
   const handleLogout = async () => {
     await logout();
@@ -61,6 +63,15 @@ function Header() {
                   <Briefcase size={16} className="text-blue-600" /> Sales
                 </Link>
               )}
+              {user.role === 'customer' && (
+              <Link
+                to="/wishlist"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-600"
+              >
+                <Heart size={16} className={wishlistCount > 0 ? 'fill-red-500 text-red-500' : ''} />
+                Yêu thích {wishlistCount > 0 ? `(${wishlistCount})` : ''}
+              </Link>
+            )}
               <Link
                 to="/profile"
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"

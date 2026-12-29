@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { useWishlist } from '../hooks/useWishlist.js';
+import { useCompare } from '../context/CompareContext.jsx';
 import {
   Car,
   ChevronLeft,
@@ -15,6 +17,7 @@ import {
   Settings2,
   Gauge,
   ArrowLeft,
+  Heart,
 } from 'lucide-react';
 import { getVehicleDetail } from '../services/vehicleService.js';
 import { formatPrice, formatVND, formatMileage } from '../utils/format.js';
@@ -35,6 +38,10 @@ const ORIGIN_LABELS = {
 // Component con nhận key={vehicle._id} -> tự reset state sạch sẽ khi chuyển sang xem xe khác
 function VehicleDetailContent({ vehicle }) {
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const { isFavorited, toggleWishlist, canShowWishlist } = useWishlist();
+const { isInCompare, toggleCompare } = useCompare();
+const favorited = isFavorited(vehicle._id);
+const compared = isInCompare(vehicle._id);
   // null = xem bộ ảnh mặc định của xe; số 0, 1, 2... = đang chọn màu ngoại thất tương ứng
   const [selectedColorIdx, setSelectedColorIdx] = useState(null);
   const [activeImgIdx, setActiveImgIdx] = useState(0);
@@ -389,12 +396,33 @@ function VehicleDetailContent({ vehicle }) {
               >
                 <Calculator size={16} /> Tính lăn bánh
               </Link>
-              <Link
-                to="/compare"
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-800 hover:border-blue-500 hover:text-blue-600"
+                            <button
+                type="button"
+                onClick={() => toggleCompare(vehicle)}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-medium transition ${
+                  compared
+                    ? 'border-blue-600 bg-blue-50 text-blue-700'
+                    : 'border-slate-300 text-slate-800 hover:border-blue-500 hover:text-blue-600'
+                }`}
               >
-                <Scale size={16} /> So sánh xe
-              </Link>
+                <Scale size={16} /> {compared ? 'Đang so sánh' : 'Thêm so sánh'}
+              </button>
+            </div>
+
+            {canShowWishlist && (
+              <button
+                type="button"
+                onClick={() => toggleWishlist(vehicle._id)}
+                className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-medium transition ${
+                  favorited
+                    ? 'border-red-300 bg-red-50 text-red-600'
+                    : 'border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-600'
+                }`}
+              >
+                <Heart size={16} className={favorited ? 'fill-red-500 text-red-500' : ''} />
+                {favorited ? 'Đã lưu trong Xe yêu thích' : 'Lưu vào Xe yêu thích'}
+              </button>
+            )}
             </div>
 
             <div className="rounded-xl bg-blue-50/70 p-3.5 text-xs text-slate-700 space-y-1.5">
@@ -405,7 +433,7 @@ function VehicleDetailContent({ vehicle }) {
           </div>
           </div>
         </div>
-      </div>
+      
 
       {/* ===== MÔ TẢ & ĐIỂM NỔI BẬT ===== */}
       <div className="grid gap-6 lg:grid-cols-12">
