@@ -40,6 +40,10 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0, // Tăng lên mỗi khi đăng xuất -> vô hiệu hóa mọi refresh token cũ
     },
+    wishlist: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Vehicle' }],
+      default: [], // Danh sách _id các mẫu xe khách hàng đã lưu yêu thích
+    },
   },
   {
     timestamps: true, // Tự thêm createdAt (ngày tạo) và updatedAt (ngày sửa)
