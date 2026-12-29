@@ -10,6 +10,7 @@ function MainLayout() {
       <main className="flex-1">
         <Outlet /> {/* Trang con được lắp vào đây */}
       </main>
+      <CompareBar />
       <Footer />
     </div>
   );
