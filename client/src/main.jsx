@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { CompareProvider } from './context/CompareContext.jsx';
 import App from './App.jsx';
 import './index.css';
 
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <CompareProvider>
+            <App />
+          </CompareProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

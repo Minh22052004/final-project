@@ -15,6 +15,8 @@ import AdminVehiclesPage from './pages/admin/AdminVehiclesPage.jsx';
 import AdminVehicleFormPage from './pages/admin/AdminVehicleFormPage.jsx';
 import VehiclesPage from './pages/VehiclesPage.jsx';
 import VehicleDetailPage from './pages/VehicleDetailPage.jsx';
+import ComparePage from './pages/ComparePage.jsx';
+import WishlistPage from './pages/WishlistPage.jsx';
 
 function App() {
   return (
@@ -25,7 +27,7 @@ function App() {
         <Route path="vehicles" element={<VehiclesPage />} />
         <Route path="vehicles/:slug" element={<VehicleDetailPage />} />
         <Route path="test-drive" element={<ComingSoonPage title="Đặt lịch lái thử" />} />
-        <Route path="compare" element={<ComingSoonPage title="So sánh xe" />} />
+        <Route path="compare" element={<ComparePage />} />
         <Route path="calculator" element={<ComingSoonPage title="Tính giá lăn bánh" />} />
         <Route path="showrooms" element={<ComingSoonPage title="Hệ thống showroom" />} />
         <Route path="forbidden" element={<ForbiddenPage />} />
@@ -40,6 +42,11 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="profile" element={<ProfilePage />} />
         </Route>
+
+        {/* ===== Chỉ Khách hàng (customer) ===== */}
+      <Route element={<ProtectedRoute allowedRoles={['customer']} />}>
+        <Route path="wishlist" element={<WishlistPage />} />
+      </Route>
 
         {/* ===== Chỉ Sales & Admin ===== */}
         <Route element={<ProtectedRoute allowedRoles={['sales', 'admin']} />}>

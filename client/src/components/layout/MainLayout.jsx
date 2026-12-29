@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
+import CompareBar from '../CompareBar.jsx';
 
 function MainLayout() {
   return (
@@ -10,6 +11,7 @@ function MainLayout() {
       <main className="flex-1">
         <Outlet /> {/* Trang con được lắp vào đây */}
       </main>
+      <CompareBar />
       <Footer />
     </div>
   );

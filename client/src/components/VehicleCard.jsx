@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Car, Fuel, Users, Settings2, Gauge, MapPin } from 'lucide-react';
+import { Car, Fuel, Users, Settings2, Gauge, MapPin, Heart, Scale } from 'lucide-react';
+import { useWishlist } from '../hooks/useWishlist.js';
+import { useCompare } from '../context/CompareContext.jsx';
 import { formatPrice, formatMileage } from '../utils/format.js';
 import {
   BODY_TYPE_LABELS,
@@ -15,6 +17,10 @@ const stockBadgeStyles = {
 };
 
 function VehicleCard({ vehicle }) {
+const { isFavorited, toggleWishlist, canShowWishlist } = useWishlist();
+const { isInCompare, toggleCompare } = useCompare();
+const favorited = isFavorited(vehicle._id);
+const compared = isInCompare(vehicle._id);
   const [imageError, setImageError] = useState(false);
 
   const coverImage = vehicle.thumbnail || vehicle.images?.[0] || '';
@@ -100,18 +106,52 @@ function VehicleCard({ vehicle }) {
           )}
         </div>
 
+            {/* Ảnh xe + Nút yêu thích */}
+    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+      <Link to={`/vehicles/${vehicle.slug}`} className="block h-full w-full">
+        {/* giữ nguyên đoạn ảnh + 2 huy hiệu cũ bên trong Link */}
+      </Link>
+
+      {canShowWishlist && (
+        <button
+          type="button"
+          onClick={() => toggleWishlist(vehicle._id)}
+          title={favorited ? 'Bỏ yêu thích' : 'Lưu yêu thích'}
+          className="absolute bottom-3 right-3 rounded-full bg-white/90 p-2 shadow transition hover:scale-110"
+        >
+          <Heart
+            size={18}
+            className={favorited ? 'fill-red-500 text-red-500' : 'text-slate-600'}
+          />
+        </button>
+      )}
+    </div>
+
         <ul className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
           <li className="flex items-center gap-1 truncate"><Users size={15} className="shrink-0" /> {seatsLabel}</li>
           <li className="flex items-center gap-1 truncate"><Fuel size={15} className="shrink-0" /> {fuelLabel}</li>
           <li className="flex items-center gap-1 truncate"><Settings2 size={15} className="shrink-0" /> {transLabel}</li>
         </ul>
 
+              <div className="mt-5 flex gap-2">
+        <button
+          type="button"
+          onClick={() => toggleCompare(vehicle)}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
+            compared
+              ? 'border-blue-600 bg-blue-50 text-blue-700'
+              : 'border-slate-300 text-slate-700 hover:border-blue-500 hover:text-blue-600'
+          }`}
+        >
+          <Scale size={15} /> {compared ? 'Đã chọn' : 'So sánh'}
+        </button>
         <Link
           to={`/vehicles/${vehicle.slug}`}
-          className="mt-5 block rounded-lg bg-slate-900 py-2.5 text-center text-sm font-medium text-white transition hover:bg-blue-600"
+          className="flex-1 rounded-lg bg-slate-900 py-2.5 text-center text-sm font-medium text-white transition hover:bg-blue-600"
         >
           Xem chi tiết
         </Link>
+      </div>
       </div>
     </article>
   );
