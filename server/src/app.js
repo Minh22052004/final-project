@@ -11,6 +11,7 @@ import brandRoutes from './routes/brandRoutes.js';
 import vehicleRoutes from './routes/vehicleRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import wishlistRoutes from './routes/wishlistRoutes.js';
+import showroomRoutes from './routes/showroomRoutes.js';
 
 // Tạo ứng dụng Express (giống như dựng lên một nhà bếp)
 const app = express();
@@ -64,6 +65,7 @@ app.use('/api/brands', brandRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/wishlist', wishlistRoutes); // Mọi đường dẫn trong wishlistRoutes được nối thêm /api/wishlist phía trước
+app.use('/api/showrooms', showroomRoutes); // Mọi đường dẫn trong showroomRoutes được nối thêm /api/showrooms phía trước
 // ===== XỬ LÝ LỖI: luôn đặt ở CUỐI CÙNG =====
 app.use(notFound);     // Không tìm thấy đường dẫn -> lỗi 404
 app.use(errorHandler); // Bắt mọi lỗi và trả về JSON thống nhất
