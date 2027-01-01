@@ -10,6 +10,7 @@ const navItems = [
   { label: 'So sánh', to: '/compare' },
   { label: 'Tính giá lăn bánh', to: '/calculator' },
   { label: 'Hệ thống showroom', to: '/showrooms' },
+  { label: 'Tin tức', to: '/news' }
 ];
 
 const navLinkClass = ({ isActive }) =>

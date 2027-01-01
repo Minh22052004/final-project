@@ -1,11 +1,12 @@
 import { NavLink, Outlet } from 'react-router';
-import { Users, Tag, Car, ShieldCheck, MapPin } from 'lucide-react';
+import { Users, Tag, Car, ShieldCheck, MapPin, Newspaper } from 'lucide-react';
 
 const adminLinks = [
   { to: '/admin', label: 'Tài khoản', icon: Users, end: true },
   { to: '/admin/brands', label: 'Hãng xe', icon: Tag, end: false },
   { to: '/admin/vehicles', label: 'Mẫu xe', icon: Car, end: false },
   { to: '/admin/showrooms', label: 'Showroom', icon: MapPin, end: false },
+  { to: '/admin/news', label: 'Tin tức', icon: Newspaper, end: false }
 ];
 
 function AdminLayout() {
