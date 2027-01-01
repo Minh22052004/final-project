@@ -19,6 +19,9 @@ import ComparePage from './pages/ComparePage.jsx';
 import WishlistPage from './pages/WishlistPage.jsx';
 import ShowroomsPage from './pages/ShowroomsPage.jsx';
 import AdminShowroomsPage from './pages/admin/AdminShowroomsPage.jsx';
+import NewsPage from './pages/NewsPage.jsx';
+import NewsDetailPage from './pages/NewsDetailPage.jsx';
+import AdminNewsPage from './pages/admin/AdminNewsPage.jsx';
 
 function App() {
   return (
@@ -33,6 +36,8 @@ function App() {
         <Route path="calculator" element={<ComingSoonPage title="Tính giá lăn bánh" />} />
         <Route path="showrooms" element={<ShowroomsPage />} />
         <Route path="forbidden" element={<ForbiddenPage />} />
+        <Route path="news" element={<NewsPage />} />
+        <Route path="news/:slug" element={<NewsDetailPage />} />
 
         {/* ===== Chỉ dành cho khách chưa đăng nhập ===== */}
         <Route element={<GuestRoute />}>
@@ -64,6 +69,7 @@ function App() {
             <Route path="vehicles/new" element={<AdminVehicleFormPage />} />
             <Route path="vehicles/:id/edit" element={<AdminVehicleFormPage />} />
             <Route path="showrooms" element={<AdminShowroomsPage />} />
+            <Route path="news" element={<AdminNewsPage />} />
           </Route>
         </Route>
 
